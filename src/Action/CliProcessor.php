@@ -120,7 +120,13 @@ class CliProcessor extends ActionAbstract
      */
     private function getEnvVariables(RequestInterface $request, ?string $userEnv): array
     {
-        $env = $request->getArguments();
+        // the caller controls the argument names, so they are prefixed to prevent that a request sets variables which
+        // change the behaviour of the shell or the started program
+        $env = [];
+        foreach ($request->getArguments() as $key => $value) {
+            $env['PARAM_' . $key] = $value;
+        }
+
         if ($userEnv !== null) {
             $config = [];
             parse_str($userEnv, $config);
